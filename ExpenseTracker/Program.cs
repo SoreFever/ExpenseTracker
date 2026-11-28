@@ -45,11 +45,29 @@ app.MapPost("/categories", async (CategoryInput input, AppDbContext db) =>
 
 // Expenses
 
-app.MapGet("/expenses", async (AppDbContext db) => 
-  await db.Expenses
-    .OrderByDescending(e => e.Date)
-    .Select(e => new ExpenseDto(e.Id, e.Amount, e.Date, e.Description, e.CategoryId, e.Category!.Name))
-    .ToListAsync());
+// app.MapGet("/expenses", async (AppDbContext db) => 
+//   await db.Expenses
+//     .OrderByDescending(e => e.Date)
+//     .Select(e => new ExpenseDto(e.Id, e.Amount, e.Date, e.Description, e.CategoryId, e.Category!.Name))
+//     .ToListAsync());
+
+  app.MapGet("/expenses", async (DateOnly? start, DateOnly? end, AppDbContext db) =>
+  {
+    if (start is not null && end is not null && start > end)
+      return Results.BadRequest("Start must be on or before end.");
+    
+    var query = db.Expenses.AsQueryable();
+
+    if (start is not null) query = query.Where(e => e.Date >= start);
+    if (end is not null) query = query.Where(e => e.Date <= end);
+
+    var expenses = await query
+      .OrderByDescending(e => e.Date)
+      .Select(e => new ExpenseDto(e.Id, e.Amount, e.Date, e.Description, e.CategoryId, e.Category!.Name))
+      .ToListAsync();
+    
+    return Results.Ok(expenses);
+  });
 
 app.MapGet("/expenses/{id}", async (int id, AppDbContext db) =>
 {

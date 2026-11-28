@@ -1,0 +1,8 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/expenses?start=2026-11-01&end=2026-11-14"
+method: GET
+queryParams:
+  start: 2026-11-01
+  end: 2026-11-14
+order: 2000
