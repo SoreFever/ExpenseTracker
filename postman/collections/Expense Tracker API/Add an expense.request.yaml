@@ -1,0 +1,18 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/expenses"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"amount\": 20.00,\r
+
+    \    \"date\": \"2026-12-25\",\r
+
+    \    \"description\": \"Snacks\",\r
+
+    \    \"categoryId\": 1\r
+
+    }"
+order: 9000

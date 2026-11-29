@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/expenses/2"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"amount\": 6.99,\r
+
+    \    \"date\": \"2026-10-13\",\r
+
+    \    \"description\": \"Bus\",\r
+
+    \    \"categoryId\": 2\r
+
+    }"
+order: 6000

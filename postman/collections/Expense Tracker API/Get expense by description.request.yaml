@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/expenses?search=lunch"
+method: GET
+queryParams:
+  search: lunch
+order: 12000

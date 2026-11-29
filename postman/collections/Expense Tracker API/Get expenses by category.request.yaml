@@ -1,0 +1,7 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/expenses?categoryId=1"
+method: GET
+queryParams:
+  categoryId: "1"
+order: 3756

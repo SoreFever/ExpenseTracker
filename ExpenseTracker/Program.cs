@@ -43,31 +43,44 @@ app.MapPost("/categories", async (CategoryInput input, AppDbContext db) =>
   return Results.Created($"/categories/{category.Id}", new CategoryDto(category.Id, category.Name));
 });
 
+app.MapDelete("/categories/{id}", async (int id, AppDbContext db) =>
+{
+  var category = await db.Categories.FindAsync(id);
+  if (category is null) return Results.NotFound();
+
+  if (await db.Expenses.AnyAsync(e => e.CategoryId == id)) 
+    return Results.Conflict("Category still has expenses.");
+  
+  db.Categories.Remove(category);
+  await db.SaveChangesAsync();
+  return Results.NoContent();
+});
+
 // Expenses
 
-// app.MapGet("/expenses", async (AppDbContext db) => 
-//   await db.Expenses
-//     .OrderByDescending(e => e.Date)
-//     .Select(e => new ExpenseDto(e.Id, e.Amount, e.Date, e.Description, e.CategoryId, e.Category!.Name))
-//     .ToListAsync());
+app.MapGet("/expenses", async (DateOnly? start, DateOnly? end, int? categoryId, string? search, AppDbContext db) =>
+{
+  if (start is not null && end is not null && start > end)
+    return Results.BadRequest("Start must be on or before end.");
+  
+  var query = db.Expenses.AsQueryable();
 
-  app.MapGet("/expenses", async (DateOnly? start, DateOnly? end, AppDbContext db) =>
+  if (start is not null) query = query.Where(e => e.Date >= start);
+  if (end is not null) query = query.Where(e => e.Date <= end);
+  if (categoryId is not null) query = query.Where(e => e.CategoryId == categoryId);
+  if (!string.IsNullOrWhiteSpace(search))
   {
-    if (start is not null && end is not null && start > end)
-      return Results.BadRequest("Start must be on or before end.");
-    
-    var query = db.Expenses.AsQueryable();
+    var term = search.Trim();
+    query = query.Where(e => EF.Functions.Like(e.Description, $"%{term}%"));
+  }
 
-    if (start is not null) query = query.Where(e => e.Date >= start);
-    if (end is not null) query = query.Where(e => e.Date <= end);
-
-    var expenses = await query
-      .OrderByDescending(e => e.Date)
-      .Select(e => new ExpenseDto(e.Id, e.Amount, e.Date, e.Description, e.CategoryId, e.Category!.Name))
-      .ToListAsync();
-    
-    return Results.Ok(expenses);
-  });
+  var expenses = await query
+    .OrderByDescending(e => e.Date)
+    .Select(e => new ExpenseDto(e.Id, e.Amount, e.Date, e.Description, e.CategoryId, e.Category!.Name))
+    .ToListAsync();
+  
+  return Results.Ok(expenses);
+});
 
 app.MapGet("/expenses/{id}", async (int id, AppDbContext db) =>
 {
@@ -80,8 +93,6 @@ app.MapPost("/expenses", async (ExpenseInput input, AppDbContext db) =>
   var category = await db.Categories.FindAsync(input.CategoryId);
   var errors = ValidateExpense(input, category);
 
-  if (string.IsNullOrWhiteSpace(input.Description))
-    errors["description"] = ["Description is required."];
   if (errors.Count > 0) return Results.ValidationProblem(errors);
 
   var expense = new Expense
@@ -127,15 +138,13 @@ app.MapDelete("expenses/{id}", async (int id, AppDbContext db) =>
 
 // Summary
 
-app.MapGet("/summary", async (string month, AppDbContext db) =>
+app.MapGet("/summary", async (DateOnly start, DateOnly end, AppDbContext db) =>
 {
-  if (!DateOnly.TryParseExact($"{month}-01", "yyyy-MM-dd", out var start))
-    return Results.BadRequest("Month must look like 2026-11.");
-  
-  var end = start.AddMonths(1);
+  if (start > end)
+      return Results.BadRequest("Start must be on or before end.");
 
   var rows = await db.Expenses
-    .Where(e => e.Date >= start && e.Date < end)
+    .Where(e => e.Date >= start && e.Date <= end)
     .Select(e => new {e.Amount, Category = e.Category!.Name})
     .ToListAsync();
   
@@ -145,7 +154,7 @@ app.MapGet("/summary", async (string month, AppDbContext db) =>
     .OrderByDescending(t => t.Total)
     .ToList();
   
-  return Results.Ok(new SummaryDto(month, rows.Sum(r => r.Amount), byCategory));
+  return Results.Ok(new SummaryDto(start, end, rows.Sum(r => r.Amount), byCategory));
 });
 
 app.Run();
@@ -162,8 +171,10 @@ static Dictionary<string, string[]> ValidateExpense(ExpenseInput input, Category
     errors["amount"] = ["Amount must be greater than zero."];
   if (input.Date == default)
     errors["date"] = ["Date is required."];
+  if (string.IsNullOrWhiteSpace(input.Description)) 
+    errors["description"] = ["Description is required."];
   if (category is null)
-    errors["categoryId"] = ["Category does not exists."];
+    errors["categoryId"] = ["Category does not exist."];
   
   return errors;
 }

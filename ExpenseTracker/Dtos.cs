@@ -5,4 +5,4 @@ public record CategoryInput(string Name);
 public record CategoryDto(int Id, string Name);
 
 public record CategoryTotal(string Category, decimal Total);
-public record SummaryDto(string Month, decimal Total, List<CategoryTotal> ByCategory);
+public record SummaryDto(DateOnly Start, DateOnly End, decimal Total, List<CategoryTotal> ByCategory);
