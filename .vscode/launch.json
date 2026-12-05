@@ -1,0 +1,34 @@
+{
+  // Use IntelliSense to learn about possible attributes.
+  // Hover to view descriptions of existing attributes.
+  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  "version": "0.2.0",
+  "configurations": [
+    
+    {
+      "name": "C#: ExpenseTracker [http]",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "C:\\dev\\Projects\\ExpenseTracker\\ExpenseTracker\\ExpenseTracker\\ExpenseTracker.csproj",
+      "launchProfileName": "http",
+      "launchConfigurationId": "http"
+    },
+    {
+      "name": "C#: ExpenseTracker.Web [http]",
+      "type": "blazorwasm",
+      "request": "launch",
+      "cwd": "C:\\dev\\Projects\\ExpenseTracker\\ExpenseTracker\\ExpenseTracker.Web",
+      "url": "http://localhost:5200"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Start Both",
+      "configurations": [
+        "C#: ExpenseTracker [http]",
+        "C#: ExpenseTracker.Web [http]"
+      ],
+      "stopAll": true
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "watch-api",
+      "type": "shell",
+      "command": "dotnet watch --project ExpenseTracker",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "group": "watch" }
+    },
+    {
+      "label": "watch-web",
+      "type": "shell",
+      "command": "dotnet watch --project ExpenseTracker.Web",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "group": "watch" }
+    },
+    {
+      "label": "Watch Both",
+      "dependsOn": ["watch-api", "watch-web"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    }
+  ]
+}
