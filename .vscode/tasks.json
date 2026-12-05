@@ -7,7 +7,10 @@
       "command": "dotnet watch --project ExpenseTracker",
       "isBackground": true,
       "problemMatcher": [],
-      "presentation": { "panel": "dedicated", "group": "watch" }
+      "presentation": {
+        "panel": "dedicated",
+        "group": "watch"
+      }
     },
     {
       "label": "watch-web",
@@ -15,13 +18,20 @@
       "command": "dotnet watch --project ExpenseTracker.Web",
       "isBackground": true,
       "problemMatcher": [],
-      "presentation": { "panel": "dedicated", "group": "watch" }
+      "presentation": {
+        "panel": "dedicated",
+        "group": "watch"
+      }
     },
     {
       "label": "Watch Both",
       "dependsOn": ["watch-api", "watch-web"],
       "dependsOrder": "parallel",
-      "problemMatcher": []
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
     }
   ]
 }
