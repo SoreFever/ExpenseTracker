@@ -1,0 +1,45 @@
+﻿@page "/categories"
+@inject HttpClient Http
+<h3>Categories</h3>
+
+@if (error is not null)
+{
+    <p style="color:red">@error
+    </p>
+}
+    <input @bind="newName" placeholder="New category" />
+    <button @onclick="Add">Add</button>
+
+    <ul>
+        @foreach (var c in categories)
+        {
+            <li>@c.Name <button @onclick="() => Delete(c.Id)">Delete</button></li>
+        }
+    </ul>
+
+    @code {
+    List<CategoryDto> categories = new();
+    string newName = "";
+    string? error;
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    async Task Load() => categories = await Http.GetFromJsonAsync<List<CategoryDto>>("categories") ?? new();
+
+    async Task Add()
+    {
+        var resp = await Http.PostAsJsonAsync("categories", new CategoryInput(newName));
+        if (!resp.IsSuccessStatusCode) { error = await resp.Content.ReadAsStringAsync(); return; }
+        error = null;
+        newName = "";
+        await Load();
+    }
+
+    async Task Delete(int id)
+    {
+        var resp = await Http.DeleteAsync($"categories/{id}");
+        if (!resp.IsSuccessStatusCode) { error = await resp.Content.ReadAsStringAsync(); return; }
+        error = null;
+        await Load();
+    }
+}

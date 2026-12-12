@@ -1,0 +1,40 @@
+﻿@page "/summary"
+@inject HttpClient Http
+<h3>Summary</h3>
+
+@if (error is not null)
+{
+    <p style="color:red">@error
+    </p>            
+}
+
+<input type="date" @bind="start" /> to <input type="date" @bind="end" />
+<button @onclick="Load">Show</button>
+
+@if (summary is not null)
+{
+    <p><strong>Total: @summary.Total</strong></p>
+    <ul>
+        @foreach (var t in summary.ByCategory)
+        {
+            <li>@t.Category
+                : @t.Total
+            </li>                
+        }
+    </ul>
+}
+
+@code {
+    DateOnly start = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    DateOnly end = DateOnly.FromDateTime(DateTime.Today);
+    SummaryDto? summary;
+    string? error;
+
+    async Task Load()
+    {
+        var resp = await Http.GetAsync($"summary?start={start:yyyy-MM-dd}&end={end:yyyy-MM-dd}");
+        if (!resp.IsSuccessStatusCode) { error = await resp.Content.ReadAsStringAsync();  return; }
+        error = null;
+        summary = await resp.Content.ReadFromJsonAsync<SummaryDto>();
+    }
+}
